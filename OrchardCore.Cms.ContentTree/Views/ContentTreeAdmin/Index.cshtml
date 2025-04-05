@@ -1,0 +1,160 @@
+<script at="Head" asp-name="jquery-resizable"></script>
+<script at="Head" asp-name="jsTree"></script>
+<style at="Head" asp-name="jsTree"></style>
+<style at="Head" asp-name="jsTree-dark"></style>
+<style at="Head" id="HierarchyStyles">
+    [dir] .ta-content {
+        padding: initial;
+        padding-top: var(--oc-top-nav-height, 0);
+        height: calc(100vh - var(--oc-top-nav-height, 0));
+    }
+
+    #hierarchy-content-detail {
+        flex-grow: 1;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: stretch;
+    }
+
+    #hierarchy-content-detail-mode-nav {
+        margin: 0.5rem;
+    }
+
+    #mode-detail {
+        flex-grow: 1;
+        height: 100%;
+    }
+
+    #mode-detail #content-item-editor {
+        padding: 1rem
+    }
+
+    .jstree-anchor .jstree-icon {
+        height: 16px;
+        width: 16px;
+        margin-top: 4px;
+    }
+</style>
+
+<div class="d-flex gap-2 align-items-stretch h-100">
+    <nav id="hierarchy-nav">
+        <div class="btn-group m-2">
+            <a href="#" class="btn btn-secondary active" aria-current="page">Edit</a>
+            <a href="#" class="btn btn-secondary d-none">Preview</a>
+            <a href="#" class="btn btn-secondary">Bulk</a>
+        </div>
+        <div class="d-flex">
+            <button class="btn btn-link" title="Add"><i class="fa-solid fa-file-circle-plus"></i></button>
+            <button class="btn btn-link" title="Delete"><i class="fa-solid fa-file-circle-minus"></i></button>
+            <button class="btn btn-link" title="Copy"><i class="fa-regular fa-copy"></i></button>
+            <button class="btn btn-link" title="Move"><i class="fa-solid fa-file-import"></i></button>
+            <button class="btn btn-link" title="Move Up"><i class="fa-solid fa-file-arrow-up"></i></button>
+            <button class="btn btn-link" title="Move Down"><i class="fa-solid fa-file-arrow-down"></i></button>
+            <button class="btn btn-link" title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+        <div id="jstree_contenttree"></div>
+    </nav>
+    <section id="hierarchy-content-detail">
+        <ul class="nav nav-pills" id="hierarchy-content-detail-mode-nav">
+            <li class="nav-item">
+                <a class="nav-link" id="preview-mode" href="#">Preview</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="form-mode" href="#">Form</a>
+            </li>
+            <li class="nav-item dropdown" id="propertry-modes">
+                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">Properties</a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">General</a></li>
+                    <li><a class="dropdown-item" href="#">Template</a></li>
+                    <li><a class="dropdown-item" href="#">Navigation</a></li>
+                    <li><a class="dropdown-item" href="#">Urls and Aliases</a></li>
+                </ul>
+            </li>
+        </ul>
+        <div id="mode-detail"></div>
+    </section>
+    <section id="hierarchy-listing-detail" class="d-none"></section>
+    <section id="hierarchy-new-page" class="d-none"></section>
+</div>
+
+<script at="Foot">
+    function setActiveModeTab($target) {
+        const $hierarchyContentDetailModeNav = $("#hierarchy-content-detail-mode-nav");
+        const $navAnchors = $hierarchyContentDetailModeNav.find("a");
+        $navAnchors.removeClass("active");
+        $navAnchors.removeAttr("aria-current");
+        $target.addClass("active");
+        $target.attr("aria-current", "page");
+    }
+    function loadItemInHierarchyDetailPane(contentItemId) {
+        const $hierarchyContentDetail = $("hierarchy-content-detail");
+        $hierarchyContentDetail.removeClass("d-none");
+        // TODO: Hide other elements that will go in the detail pane (new page, listing view)
+        // TODO: Load data in last selected tab instead of always loading the editor
+        void loadContentItemEditor(contentItemId);
+    }
+    async function loadContentItemEditor(contentItemId) {
+        // TODO: Should try using the OrchardCore.Content controllers. I don't want to have to re-implement the all of the content actions just so they work as partials.
+        const url = `@Url.Action("EditContentItemPartial", "ContentTreeAdmin", new { area = "OrchardCore.Cms.ContentTree" })?contentItemId=${contentItemId}`;
+
+        const response = await fetch(url, {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+
+        if (!response.ok) {
+            console.error("Failed to load content item editor.");
+            return;
+        }
+        debugger;
+        const html = await response.text();
+        document.getElementById("mode-detail").innerHTML = html;
+        setActiveModeTab($("#form-mode"));
+
+        //executeScripts(document.getElementById("mode-detail"));
+    }
+    $(function () {
+        $("#hierarchy-nav").resizable({
+            maxWidth: 350,
+            minWidth: 200,
+            ghost: true,
+            containment: "parent",
+            handles: "e"
+        });
+        $('#jstree_contenttree').on("changed.jstree", function (e, data) {
+            console.log(`Selected ${data.node.text}: From ${data.changed.selected} to ${data.changed.deselected}`);
+            void loadItemInHierarchyDetailPane(data.changed.selected);
+        }).on("loaded.jstree", function (e, data) {
+            console.log(`loaded.jstree`);
+        }).on("ready.jstree", function (e, data) {
+            console.log(`ready.jstree`);
+            const tree = data.instance;
+            const firstNode = tree.get_json(null, { flat: true })[0];
+            if (firstNode) {
+                tree.select_node(firstNode.id);
+            }
+        }).jstree({
+            'core' : {
+    	        'themes': { name : "default-dark"},
+                'data' : {
+			        'url' : '@Url.Action("GetChildren", "ContentTreeAdmin", new { area = "OrchardCore.Cms.ContentTree" })',
+			        'data' : function (node) {
+				        return { 'contentItemId': node.id === "#" ? null : node.id };
+			        },
+                    'dataFilter': function (response) {
+                        let rawData = JSON.parse(response);
+                        return JSON.stringify(rawData.map(item => ({
+                            parent: item.parentContentItemId || "#",
+                            id: item.contentItemId,
+                            text: item.displayText,
+                            icon: item.iconClasses || "fa fa-file",
+                            children: item.hasChildren
+                        })));
+                    }
+                }
+            },
+            "plugins" : [ "changed", "contextmenu", "dnd" ]
+        });
+    });
+</script>

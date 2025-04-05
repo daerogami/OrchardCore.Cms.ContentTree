@@ -1,0 +1,12 @@
+@* TODO: Enumerate all pageTypes that contain ParentPart, eventually there will be child type restrictions *@
+
+<ul class="list-group">
+    @* HIGH: Need to implement the model first
+    @foreach (var type in Model)
+    {
+        <li class="list-group-item">
+            <button class="btn btn-primary select-page-type" data-type="@type.Name">@type.DisplayName</button>
+        </li>
+    }
+    *@
+</ul>

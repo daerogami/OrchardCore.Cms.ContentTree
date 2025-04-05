@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35806.99
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OrchardCore.Cms.ContentTree", "OrchardCore.Cms.ContentTree\OrchardCore.Cms.ContentTree.csproj", "{62C5DEA0-A3C6-4A65-9F1A-B93201BC1786}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{62C5DEA0-A3C6-4A65-9F1A-B93201BC1786}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{62C5DEA0-A3C6-4A65-9F1A-B93201BC1786}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{62C5DEA0-A3C6-4A65-9F1A-B93201BC1786}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{62C5DEA0-A3C6-4A65-9F1A-B93201BC1786}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {086AF9AD-49AA-4204-9BAA-A8CDBD16B511}
+	EndGlobalSection
+EndGlobal

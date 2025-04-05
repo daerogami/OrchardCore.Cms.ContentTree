@@ -1,0 +1,49 @@
+@using OrchardCore.ContentManagement
+@using OrchardCore.ContentManagement.Metadata
+@using OrchardCore.Mvc.Utilities
+
+@inject IContentDefinitionManager ContentDefinitionManager
+
+@{
+    ContentItem contentItem = Model.ContentItem;
+    var contentTypeDefinition = await ContentDefinitionManager.GetTypeDefinitionAsync(contentItem.ContentType);
+    var typeDisplayName = contentTypeDefinition?.DisplayName ?? contentItem.ContentType.CamelFriendly();
+}
+
+<zone Name="Title"><h1>@RenderTitleSegments(T["Edit {0}", typeDisplayName])</h1></zone>
+
+<div id="content-item-editor">
+    <form id="edit-content-item-form" asp-controller="ContentTreeAdmin" asp-area="OrchardCore.Cms.ContentTree" asp-action="EditContentItemPartial" asp-route-contentitemid="@contentItem.ContentItemId" method="post" enctype="multipart/form-data" class="no-multisubmit">
+        @if (!ViewContext.ModelState.IsValid)
+        {
+            @Html.ValidationSummary()
+        }
+        @await DisplayAsync(Model)
+    </form>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("edit-content-item-form");
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById("save-message").style.display = "block";
+                } else {
+                    alert("Error saving changes.");
+                }
+            })
+            .catch(error => console.error("Error:", error));
+        });
+    });
+</script>

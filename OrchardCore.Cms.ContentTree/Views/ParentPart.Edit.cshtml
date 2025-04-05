@@ -1,0 +1,53 @@
+@model ParentPartViewModel
+
+@if (Model.Settings?.Show ?? false) {
+    <script at="Head" asp-name="Select2"></script>
+    <style at="Head" asp-name="Select2"></style>
+
+    <div class="form-group">
+        <label asp-for="ParentContentItemId">Parent Content Item *</label>
+        <select id="select2_ParentContentItemId" class="form-control select2"></select>
+        <input asp-for="ParentContentItemId" type="hidden" value="@Model.ParentContentItemId" />
+        <span asp-validation-for="ParentContentItemId"></span>
+    </div>
+
+    <script at="Foot">
+        $(document).ready(function () {
+            const $select = $('#select2_ParentContentItemId');
+            const $hiddenInput = $('#@Html.IdFor(m => m.ParentContentItemId)');
+
+            $select.select2({
+                tags: true,
+                ajax: {
+                    url: '@Url.Action("SearchContentItems", "ContentTreeAdmin", new { area = "OrchardCore.Cms.ContentTree" })',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { search: params.term, excludeContentId: "@Model.ContentItem.ContentItemId" };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: $.map(data, function (item) {
+                                return { id: item.value, text: item.text };
+                            })
+                        };
+                    }
+                },
+                placeholder: "-- @T["SelectParent"] --",
+                width: "100%"
+            });
+
+            $select.on('change', function () {
+                $hiddenInput.attr('value', $select.val());
+            });
+
+            if ($hiddenInput.val()) {
+                const initialValue = $hiddenInput.val();
+                const initialText = "@Model.RecentContentItems.FirstOrDefault(i => i.Value == Model.ParentContentItemId)?.Text";
+
+                const newOption = new Option(initialText, initialValue, true, true);
+                $select.append(newOption).trigger('change');
+            }
+        });
+    </script>
+}

@@ -1,0 +1,9 @@
+@model ParentPartSettingsViewModel
+
+<div class="mb-3">
+    <div class="form-check">
+        <input type="checkbox" class="form-check-input" asp-for="Show" checked="@Model.Show" />
+        <label class="form-check-label" asp-for="Show">@T["Show"]</label>
+        <span class="hint dashed">@T["Show this part on instances of this type"]</span>
+    </div>
+</div>
