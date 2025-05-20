@@ -93,6 +93,85 @@ public class ContentTreeAdminController : Controller, IUpdateModel
         return PartialView("_HierarchyNodeList", children);
     }
 
+    public async Task<IActionResult> MoveNode(string contentItemId, string newParentContentItemId)
+    {
+        var contentItem = await _contentManager.GetAsync(contentItemId);
+        if (contentItem == null)
+        {
+            return BadRequest($"Failed to find {nameof(ContentItem)}");
+        }
+
+        var parentPart = contentItem.As<ParentPart>();
+        if (string.IsNullOrWhiteSpace(newParentContentItemId))
+        {
+            parentPart.Parent = null;
+            return Ok();
+        }
+
+        var newParentContentItem = await _contentManager.GetAsync(newParentContentItemId);
+        if (newParentContentItem == null)
+        {
+            return BadRequest($"Failed to find {nameof(ContentItem)} for new parent {newParentContentItemId}");
+        }
+
+        parentPart.Parent = newParentContentItem;
+
+        return Ok();
+    }
+
+    public async Task<IActionResult> IncreasePosition(string contentItemId)
+    {
+        var contentItem = await _contentManager.GetAsync(contentItemId);
+        if (contentItem == null)
+        {
+            return BadRequest($"Failed to find {nameof(ContentItem)}");
+        }
+
+        var parentPart = contentItem.As<ParentPart>();
+        if (parentPart.Position == 0)
+        {
+            return NoContent();
+        }
+
+        var siblings = await _contentHierarchyService.GetChildrenAsync(parentPart.ParentContentItemId);
+        var siblingToSwapWith = siblings.Single(pps => pps.As<ParentPart>().Position == (parentPart.Position - 1)).As<ParentPart>();
+        siblingToSwapWith.Position--;
+        parentPart.Position++;
+
+        return Ok();
+    }
+
+    public async Task<IActionResult> DecreasePosition(string contentItemId)
+    {
+        var contentItem = await _contentManager.GetAsync(contentItemId);
+        if (contentItem == null)
+        {
+            return BadRequest($"Failed to find {nameof(ContentItem)}");
+        }
+
+        var parentPart = contentItem.As<ParentPart>();
+
+        var siblings = await _contentHierarchyService.GetChildrenAsync(parentPart.ParentContentItemId);
+        var siblingToSwapWith = siblings.SingleOrDefault(pps => pps.As<ParentPart>().Position == (parentPart.Position + 1))?.As<ParentPart>();
+        if (siblingToSwapWith == null)
+        {
+            return NoContent();
+        }
+
+        siblingToSwapWith.Position++;
+        parentPart.Position--;
+
+        return Ok();
+    }
+
+    public async Task<IActionResult> DeleteNode(string contentItemId)
+    {
+        var contentItem = await _contentManager.GetAsync(contentItemId);
+        await _contentManager.RemoveAsync(contentItem);
+
+        return Ok();
+    }
+
     [Admin]
     public async Task<IActionResult> EditContentItemPartial(string contentItemId)
     {

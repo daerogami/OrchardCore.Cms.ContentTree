@@ -64,14 +64,6 @@ public class ContentHierarchyService
         return await query.ListAsync();
     }
 
-    public Task<ContentItem> GetParentAsync(string contentItemId)
-    {
-        var query = _session.Query<ContentItem, ContentItemWithParentPartIndex>(x => x.Latest);
-        return query
-            .Where(x => x.ContentItemId == contentItemId)
-            .FirstOrDefaultAsync();
-    }
-
     public async Task<string> GenerateCachedPathAsync(ContentItem? parentContentItem)
     {
         var part = parentContentItem?.As<ParentPart>();
