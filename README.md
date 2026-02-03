@@ -1,5 +1,8 @@
 # OrchardCore.Cms.ContentTree
 
+> **Warning**
+> This module is a work-in-progress and is currently non-functional. It is not ready for production use.
+
 A hierarchical content tree management module for [Orchard Core CMS](https://github.com/OrchardCMS/OrchardCore). This module enables organizing content items in parent-child relationships and provides a visual tree interface for managing content hierarchies.
 
 ## Features
